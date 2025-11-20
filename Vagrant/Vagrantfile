@@ -1,0 +1,46 @@
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+
+# All Vagrant configuration is done below. The "2" in Vagrant.configure
+# configures the configuration version (we support older styles for
+# backwards compatibility). Please don't change it unless you know what
+# you're doing.
+Vagrant.configure("2") do |config|
+  config.vm.synced_folder "./shared", "/shared"
+  config.vm.define "manager01" do |manager01|
+    manager01.vm.network "forwarded_port", guest: 80, host: 8080
+    manager01.vm.network "forwarded_port", guest: 81, host: 8081
+    manager01.vm.provider "virtualbox" do |vb|
+       vb.gui = false
+       vb.memory = "1024"
+    end
+    manager01.vm.box = "ubuntu/focal64"
+    manager01.vm.box_check_update = false
+#    manager01.vm.synced_folder ".", "/vagrant", type: "virtualbox"
+    manager01.vm.network "public_network", ip: "10.100.0.10"
+    manager01.vm.hostname = "manager01"
+  end
+  config.vm.define "worker01" do |worker01|
+    worker01.vm.provider "virtualbox" do |vb|
+       vb.gui = false
+       vb.memory = "1024"
+    end
+    worker01.vm.box = "ubuntu/focal64"
+    worker01.vm.box_check_update = false
+ #   worker01.vm.synced_folder ".", "/vagrant", type: "virtualbox"
+    worker01.vm.network "public_network", ip: "10.100.0.20"
+    worker01.vm.hostname = "worker01"
+  end
+  config.vm.define "worker02" do |worker02|
+    worker02.vm.provider "virtualbox" do |vb|
+       vb.gui = false
+       vb.memory = "1024"
+    end
+    worker02.vm.box = "ubuntu/focal64"
+    worker02.vm.box_check_update = false
+ #  worker02.vm.synced_folder ".", "/vagrant", type: "virtualbox"
+    worker02.vm.network "public_network", ip: "10.100.0.30"
+    worker02.vm.hostname = "worker02"
+  end
+  config.vm.provision "shell", path: "provision.sh"
+end
